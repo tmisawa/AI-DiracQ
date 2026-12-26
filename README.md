@@ -140,15 +140,31 @@ and `QCoefficient`. This version fixes commutator name conflicts,
 infinite loops in fermion and number-operator simplification, and the
 squaring rule for Kronecker deltas with symbolic indices.
 
-Tested with Wolfram Language 14.3 on macOS. Run the algebra and physics
-tests from the repository root. The shell test checks runner exit codes in
-separate kernels. Set the `WOLFRAMSCRIPT` environment variable to use a
-different executable.
+Tested with Wolfram Language 14.3 on macOS. From the repository root,
+run the algebra and physics tests, all three examples and the runner
+exit-code checks with one command. Set `WOLFRAMSCRIPT` to the executable
+path if `wolframscript` is outside your PATH.
 
 ```sh
-wolframscript -local -code 'Get["AI_DiracQV1.m"]; Get["test_basic.wl"]; Get["test_examples.wl"]'
-sh test_runner.sh
+sh test_all.sh
 ```
+
+## Development and releases
+
+Develop on `develop`. For a release, run the full suite and open a pull
+request from `develop` to `main`. After the checks pass, merge the pull
+request and tag the resulting commit on `main` as `vMAJOR.MINOR.PATCH`.
+Tags are created manually.
+
+[GitHub Actions](.github/workflows/ci.yml) checks Wolfram Language syntax,
+shell scripts, local documentation links and matching English and Japanese
+examples on pushes and pull requests to either branch.
+
+The full Wolfram Engine job is optional and runs only on pushes. To enable
+it, set the Actions secret `WOLFRAMSCRIPT_ENTITLEMENTID` and the repository
+variable `WOLFRAM_CI` to `true`. [On-demand licensing](https://hub.docker.com/r/wolframresearch/wolframengine)
+uses Wolfram Service Credits. Without this setup, run `sh test_all.sh` locally
+before merging.
 
 ## Credit and license
 
@@ -303,14 +319,30 @@ GUI、正準変数、一般の角運動量演算子、演算子の動的登録�
 簡約時の無限ループ、記号を添字とするクロネッカーのデルタの二乗規則を修正しました。
 
 macOS の Wolfram Language 14.3 で動作確認しています。
-リポジトリのルートで次のコマンドを実行すると、基本演算と物理例を検証できます。
-`test_runner.sh` は別々のカーネルを起動して、実行スクリプトの終了コードを検査します。
-実行ファイルのパスは環境変数 `WOLFRAMSCRIPT` で指定できます。
+リポジトリのルートで次のコマンドを実行すると、基本演算と物理例のテスト、3つの例題、
+実行スクリプトの終了コードの検査をまとめて実行できます。`wolframscript` にパスが
+通っていない場合は、環境変数 `WOLFRAMSCRIPT` に実行ファイルのパスを指定してください。
 
 ```sh
-wolframscript -local -code 'Get["AI_DiracQV1.m"]; Get["test_basic.wl"]; Get["test_examples.wl"]'
-sh test_runner.sh
+sh test_all.sh
 ```
+
+### 開発とリリース
+
+開発は `develop` で進めます。リリース時には全テストを実行し、`develop` から
+`main` へのプルリクエストを作成します。検査に通ったらマージし、`main` 上の
+マージ後のコミットに `vMAJOR.MINOR.PATCH` 形式のタグを手動で付けます。
+
+[GitHub Actions](.github/workflows/ci.yml) では、両ブランチへの push とプルリクエストで
+Wolfram Language の構文、シェルスクリプト、文書のローカルリンク、英日両版の
+コード例の一致を確認します。
+
+Wolfram Engine による全テストは任意で、push 時にのみ実行します。
+有効にする場合は Actions のシークレット `WOLFRAMSCRIPT_ENTITLEMENTID` にライセンスの
+エンタイトルメント ID を登録し、リポジトリ変数 `WOLFRAM_CI` を `true` に設定します。
+[オンデマンドライセンス](https://hub.docker.com/r/wolframresearch/wolframengine)では
+Wolfram Service Credits を消費します。未設定の場合はマージ前にローカルで
+`sh test_all.sh` を実行してください。
 
 ### 原著者・改変者とライセンス
 
