@@ -167,8 +167,13 @@ AssertEqual[
 ];
 AssertEqual[
     AntiCommutator[f\[Dagger][1], f[2]],
-    \[Delta][1, 2],
-    "{f†(1), f(2)} = δ(1,2)"
+    0,
+    "{f†(1), f(2)} = 0 (different sites)"
+];
+AssertEqual[
+    AntiCommutator[f\[Dagger][i], f[j]],
+    \[Delta][i, j],
+    "{f†(i), f(j)} keeps the symbolic site delta"
 ];
 
 (* --- 2-index Fermion --- *)

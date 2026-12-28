@@ -142,7 +142,9 @@ squaring rule for Kronecker deltas with symbolic indices.
 
 Tested with Wolfram Language 14.3 on macOS. From the repository root,
 run the algebra and physics tests, all three examples and the runner
-exit-code checks with one command. Set `WOLFRAMSCRIPT` to the executable
+exit-code checks with one command. [The example tests](test_examples.wl)
+compare the three recommended inputs above with explicit matrices.
+Set `WOLFRAMSCRIPT` to the executable
 path if `wolframscript` is outside your PATH.
 
 ```sh
@@ -151,8 +153,10 @@ sh test_all.sh
 
 ## Development and releases
 
-Develop on `develop`. For a release, run the full suite and open a pull
-request from `develop` to `main`. After the checks pass, merge the pull
+Develop on `develop`. For a release, run `sh test_all.sh` locally and
+record the commit, Wolfram version, test summaries and exit status in
+the release pull request from `develop` to `main`. Repeat the checks if
+the commit changes. After the checks pass, merge the pull
 request and tag the resulting commit on `main` as `vMAJOR.MINOR.PATCH`.
 Tags are created manually.
 
@@ -320,7 +324,9 @@ GUI、正準変数、一般の角運動量演算子、演算子の動的登録�
 
 macOS の Wolfram Language 14.3 で動作確認しています。
 リポジトリのルートで次のコマンドを実行すると、基本演算と物理例のテスト、3つの例題、
-実行スクリプトの終了コードの検査をまとめて実行できます。`wolframscript` にパスが
+実行スクリプトの終了コードの検査をまとめて実行できます。
+[物理例のテスト](test_examples.wl)では、上で推奨した3つの入力を具体的な行列と照合します。
+`wolframscript` にパスが
 通っていない場合は、環境変数 `WOLFRAMSCRIPT` に実行ファイルのパスを指定してください。
 
 ```sh
@@ -329,8 +335,10 @@ sh test_all.sh
 
 ### 開発とリリース
 
-開発は `develop` で進めます。リリース時には全テストを実行し、`develop` から
-`main` へのプルリクエストを作成します。検査に通ったらマージし、`main` 上の
+開発は `develop` で進めます。リリース時にはローカルで `sh test_all.sh` を実行し、
+対象コミット、Wolfram のバージョン、試験の集計と終了コードを `develop` から
+`main` へのプルリクエストに記録します。対象コミットが変わった場合は再検査します。
+検査に通ったらマージし、`main` 上の
 マージ後のコミットに `vMAJOR.MINOR.PATCH` 形式のタグを手動で付けます。
 
 [GitHub Actions](.github/workflows/ci.yml) では、両ブランチへの push とプルリクエストで
