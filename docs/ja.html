@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Takahiro Misawa
+     SPDX-License-Identifier: GPL-2.0-only -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-DiracQ の使い方</title>
+<meta name="description" content="ローカルの Wolfram カーネルで、パウリ行列、フェルミオン、ボゾン、Hubbard の X 演算子の交換子や順序積を AI-DiracQ で検算する方法。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="lang"><a href="index.html" lang="en" hreflang="en">English</a> · <span aria-current="page">日本語</span></p>
+  <h1>AI-DiracQ</h1>
+  <p class="lead">演算子の式を、スクリプトや AI エージェントからローカルの Wolfram カーネルで検算します。</p>
+  <p>AI-DiracQ は、パウリ行列、フェルミオン、ボゾン、Hubbard の X 演算子の交換子、反交換子、順序積を簡約します。<a href="https://github.com/jgwright1986/DiracQ">DiracQ</a> の非公式な軽量版です。このページでは、よく使うコマンドと入力をまとめます。以下の入力と出力の組は、すべてパッケージで実行した結果です。</p>
+  <ul class="links">
+    <li><a href="https://github.com/tmisawa/AI-DiracQ">リポジトリ</a></li>
+    <li><a href="https://github.com/tmisawa/AI-DiracQ#日本語">README</a></li>
+    <li><a href="https://github.com/tmisawa/AI-DiracQ/blob/main/SKILL.md">SKILL.md</a></li>
+    <li><a href="https://github.com/tmisawa/AI-DiracQ/blob/main/LICENSE">GPL-2.0-only</a></li>
+  </ul>
+  <nav aria-label="このページの内容">
+    <ol>
+      <li><a href="#setup">準備</a></li>
+      <li><a href="#first">最初の計算</a></li>
+      <li><a href="#notation">書き方</a></li>
+      <li><a href="#short">短い例</a></li>
+      <li><a href="#physics">物理の検算</a></li>
+      <li><a href="#mistakes">気づきにくい 3 つの誤り</a></li>
+      <li><a href="#agent">AI エージェントから使う</a></li>
+      <li><a href="#exit">終了コード</a></li>
+      <li><a href="#notebook">ノートブック</a></li>
+      <li><a href="#scope">対応範囲と謝辞</a></li>
+    </ol>
+  </nav>
+</header>
+
+<main>
+<section id="setup">
+<h2>準備</h2>
+<p>ローカルの Wolfram カーネルと <code>wolframscript</code> が必要です。macOS の Wolfram Language 14.3 で動作を確認しています。</p>
+<pre><code>git clone https://github.com/tmisawa/AI-DiracQ.git ai-diracq
+cd ai-diracq
+wolframscript -local -file scripts/run.wl examples/majorana.wl
+# {{2, 0}, {0, 2}}</code></pre>
+<p><a href="https://github.com/tmisawa/AI-DiracQ/blob/main/scripts/run.wl">実行スクリプト</a>は新しいカーネルで AI-DiracQ を読み込み、パウリ行列の交換関係を 1 つ確認してから、渡されたファイルを評価します。<code>wolframscript</code> にパスが通っていない場合は、フルパスを指定してください。macOS では Wolfram アプリ内の <code>Contents/MacOS</code> にあります。</p>
+</section>
+
+<section id="first">
+<h2>最初の計算</h2>
+<p>計算を <code>.wl</code> ファイルに保存します。ファイルの中でパッケージを読み込む必要はありません。実行スクリプトは最後の式の値を表示するので、最後の式にはセミコロンを付けません。</p>
+<div class="io">
+<div class="cap">calc.wl</div>
+<pre class="in"><code>hx = (\[Sigma][1,x] ** \[Sigma][2,x])/4;
+hy = (\[Sigma][2,y] ** \[Sigma][3,y])/4;
+SimplifyQ[I Commutator[hx, hy]]</code></pre>
+<pre class="out"><code>-1/8*σ[1, x]**σ[2, z]**σ[3, y]</code></pre>
+</div>
+<pre><code>wolframscript -local -file scripts/run.wl calc.wl</code></pre>
+<p>Kitaev 模型の 2 本の結合はサイト 2 を共有します。スピン 1/2 ではスピン演算子がパウリ行列の半分なので、結合 1 本に係数 1/4 が付きます。結果は次式です。</p>
+<math display="block">
+  <mi>i</mi><mo>[</mo>
+  <msubsup><mi>S</mi><mn>1</mn><mi>x</mi></msubsup><msubsup><mi>S</mi><mn>2</mn><mi>x</mi></msubsup>
+  <mo>,</mo>
+  <msubsup><mi>S</mi><mn>2</mn><mi>y</mi></msubsup><msubsup><mi>S</mi><mn>3</mn><mi>y</mi></msubsup>
+  <mo>]</mo><mo>=</mo><mo>−</mo>
+  <msubsup><mi>S</mi><mn>1</mn><mi>x</mi></msubsup><msubsup><mi>S</mi><mn>2</mn><mi>z</mi></msubsup><msubsup><mi>S</mi><mn>3</mn><mi>y</mi></msubsup>
+  <mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>8</mn></mfrac>
+  <msubsup><mi>σ</mi><mn>1</mn><mi>x</mi></msubsup><msubsup><mi>σ</mi><mn>2</mn><mi>z</mi></msubsup><msubsup><mi>σ</mi><mn>3</mn><mi>y</mi></msubsup>
+  <mo>.</mo>
+</math>
+<ul>
+  <li>演算子は <code>\[Sigma]</code> や <code>\[Dagger]</code> のように Wolfram のエスケープで入力します。結果では <code>σ</code>、<code>†</code> と表示されます。</li>
+  <li>ファイルは利用者の権限でローカルのコードとして実行されます。内容を確認したファイルだけを渡してください。</li>
+</ul>
+</section>
+
+<section id="notation">
+<h2>書き方</h2>
+<div class="scroll wide"><table>
+<thead><tr><th>意味</th><th>入力</th><th>補足</th></tr></thead>
+<tbody>
+<tr><td>サイト <i>i</i> のパウリ行列</td><td><code>\[Sigma][i, x]</code></td><td>方向は <code>x</code>、<code>y</code>、<code>z</code>。スピン 1/2 では <code>\[Sigma][i, x]/2</code>。</td></tr>
+<tr><td>σ<sup>x</sup> ± iσ<sup>y</sup></td><td><code>(\[Sigma]^Plus)[i]</code>, <code>(\[Sigma]^Minus)[i]</code></td><td>スピンの昇降演算子にするには 2 で割ります。</td></tr>
+<tr><td>フェルミオン</td><td><code>f[i]</code>, <code>f\[Dagger][i]</code></td><td><code>f[i, up]</code> のようにスピンのラベルを付けられます。</td></tr>
+<tr><td>ボゾン</td><td><code>b[i]</code>, <code>b\[Dagger][i]</code></td><td>粒子種のラベルを付けられます。</td></tr>
+<tr><td>数演算子</td><td><code>Subscript[n, f][i]</code>, <code>Subscript[n, b][i]</code></td><td>フェルミオン用とボゾン用。</td></tr>
+<tr><td>Hubbard の X 演算子</td><td><code>X[i, a, b]</code></td><td>サイト <i>i</i> の |a⟩⟨b|。</td></tr>
+<tr><td>順序積</td><td><code>A ** B</code></td><td><code>*</code> はスカラー係数にだけ使います。</td></tr>
+<tr><td>交換子、反交換子</td><td><code>Commutator[A, B]</code>, <code>AntiCommutator[A, B]</code></td><td>AB − BA と AB + BA。</td></tr>
+<tr><td>簡約</td><td><code>SimplifyQ[expr]</code></td><td>二つの式を比べる前に結果に適用します。</td></tr>
+<tr><td>標準順序</td><td><code>StandardOrderQ[expr]</code></td><td>演算子をパッケージの標準の順序に並べ替えます。</td></tr>
+</tbody>
+</table></div>
+<p>パッケージの記号 <code>x</code>、<code>y</code>、<code>z</code>、<code>f</code>、<code>b</code>、<code>X</code>、<code>n</code> には値を代入しないでください。</p>
+</section>
+
+<section id="short">
+<h2>短い例</h2>
+<p>各枠は、入力と、実行スクリプトが表示する値です。</p>
+
+<h3>パウリ行列</h3>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][1,x], \[Sigma][1,y]]</code></pre>
+<pre class="out"><code>(2*I)*σ[1, z]</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][1,x], \[Sigma][2,y]]</code></pre>
+<pre class="out"><code>0</code></pre>
+</div>
+<p>サイトを記号のままにすると、クロネッカーのデルタが残ります。</p>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][i,x], \[Sigma][j,y]]</code></pre>
+<pre class="out"><code>(2*I)*δ[i, j]**σ[i, z]</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>Commutator[(\[Sigma]^Plus)[1], (\[Sigma]^Minus)[1]]</code></pre>
+<pre class="out"><code>4*σ[1, z]</code></pre>
+</div>
+
+<h3>フェルミオンとボゾン</h3>
+<div class="io">
+<pre class="in"><code>AntiCommutator[f\[Dagger][i], f[j]]</code></pre>
+<pre class="out"><code>δ[i, j]</code></pre>
+</div>
+<p>2 回の飛び移りは、1 回の長い飛び移りにまとまります。</p>
+<div class="io">
+<pre class="in"><code>SimplifyQ[Commutator[f\[Dagger][1] ** f[2], f\[Dagger][2] ** f[3]]]</code></pre>
+<pre class="out"><code>f†[1]**f[3]</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>Commutator[b[1], b\[Dagger][1]]</code></pre>
+<pre class="out"><code>1</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>SimplifyQ[Commutator[Subscript[n, b][1], b\[Dagger][1]]]</code></pre>
+<pre class="out"><code>b†[1]</code></pre>
+</div>
+
+<h3>Hubbard の X 演算子</h3>
+<div class="io">
+<pre class="in"><code>SimplifyQ[X[1, up, down] ** X[1, down, hole]]</code></pre>
+<pre class="out"><code>X[1, up, hole]</code></pre>
+</div>
+</section>
+
+<section id="physics">
+<h2>物理の検算</h2>
+
+<h3>全 S<sup>z</sup> は保存するか</h3>
+<p>3 サイトに置いた Heisenberg 模型の結合 2 本は、全 S<sup>z</sup> を保存します。</p>
+<div class="io">
+<pre class="in"><code>sz[i_] := \[Sigma][i, z]/2;
+bond[i_, j_] := Total[Table[\[Sigma][i, axis] ** \[Sigma][j, axis], {axis, {x, y, z}}]]/4;
+SimplifyQ[Commutator[sz[1] + sz[2] + sz[3], bond[1, 2] + bond[2, 3]]]</code></pre>
+<pre class="out"><code>0</code></pre>
+</div>
+<p>Kitaev 模型の結合 2 本は保存しません。同じ書き方で、交換子はゼロになりません。</p>
+<div class="io">
+<pre class="in"><code>sz[i_] := \[Sigma][i, z]/2;
+kitaev = (\[Sigma][1,x] ** \[Sigma][2,x] + \[Sigma][2,y] ** \[Sigma][3,y])/4;
+SimplifyQ[Commutator[sz[1] + sz[2] + sz[3], kitaev]]</code></pre>
+<pre class="out"><code>(I/4)*σ[1, x]**σ[2, y] + (I/4)*σ[1, y]**σ[2, x] - (I/4)*σ[2, x]**σ[3, y] - (I/4)*σ[2, y]**σ[3, x]</code></pre>
+</div>
+
+<h3>Heisenberg 模型の結合 2 本から生じるスカラースピンカイラリティ</h3>
+<p><math><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">S</mi><mi>i</mi></msub><mo>·</mo><msub><mi mathvariant="bold">S</mi><mi>j</mi></msub></math> とします。<a href="https://github.com/tmisawa/AI-DiracQ/blob/main/examples/heisenberg.wl">Heisenberg 模型の例</a>は、交換子を三重積の 6 項と比べ、一致しなければ終了コード 1 で終了します。</p>
+<math display="block">
+  <mi>i</mi><mo>[</mo><msub><mi>H</mi><mn>12</mn></msub><mo>,</mo><msub><mi>H</mi><mn>23</mn></msub><mo>]</mo>
+  <mo>=</mo>
+  <msub><mi mathvariant="bold">S</mi><mn>1</mn></msub><mo>·</mo><mo>(</mo><msub><mi mathvariant="bold">S</mi><mn>2</mn></msub><mo>×</mo><msub><mi mathvariant="bold">S</mi><mn>3</mn></msub><mo>)</mo><mo>.</mo>
+</math>
+<pre><code>wolframscript -local -file examples/heisenberg.wl</code></pre>
+<p>交換子に入れる結合の順序を逆にすると、符号が反転します。</p>
+
+<h3>1 つのフェルミオンモードから作る Majorana 演算子</h3>
+<p><math><msub><mi>γ</mi><mi>A</mi></msub><mo>=</mo><mi>f</mi><mo>+</mo><msup><mi>f</mi><mo>†</mo></msup></math> と <math><msub><mi>γ</mi><mi>B</mi></msub><mo>=</mo><mo>−</mo><mi>i</mi><mo>(</mo><mi>f</mi><mo>−</mo><msup><mi>f</mi><mo>†</mo></msup><mo>)</mo></math> は、二乗すると 1 になり、互いに反交換します。反交換子を並べた行列は単位行列の 2 倍です。</p>
+<div class="io">
+<pre class="in"><code>gammaA = f[1] + f\[Dagger][1];
+gammaB = -I (f[1] - f\[Dagger][1]);
+Outer[AntiCommutator, {gammaA, gammaB}, {gammaA, gammaB}, 1]</code></pre>
+<pre class="out"><code>{{2, 0}, {0, 2}}</code></pre>
+</div>
+
+<h3>飛び移りと Hubbard 相互作用</h3>
+<p><code>up</code> や <code>down</code> のようなラベルは記号です。ラベルどうしのデルタは、最後の行のように値を指定するまで記号のまま残ります。</p>
+<div class="io">
+<pre class="in"><code>Commutator[f\[Dagger][1, up] ** f[2, up],
+    Subscript[n, f][1, up] ** Subscript[n, f][1, down]] /.
+    {\[Delta][down, up] -&gt; 0, \[Delta][up, down] -&gt; 0}</code></pre>
+<pre class="out"><code>f†[1, down]**f†[1, up]**f[1, down]**f[2, up]</code></pre>
+</div>
+</section>
+
+<section id="mistakes">
+<h2>気づきにくい 3 つの誤り</h2>
+<p>各組の 1 番目の入力は、エラーなしで終了コード 0 になりますが、表示される値は誤りです。2 番目の入力で意図した結果が得られます。</p>
+
+<div class="pair">
+<h3>未定義の演算子名はスカラーとして扱われる</h3>
+<div class="io bad">
+<pre class="in"><code>Commutator[S[1,x], S[1,y]]</code></pre>
+<pre class="out" data-note="誤り"><code>0</code></pre>
+</div>
+<p>スピン 1/2 はパウリ行列で書きます。</p>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][1,x]/2, \[Sigma][1,y]/2]</code></pre>
+<pre class="out"><code>(I/2)*σ[1, z]</code></pre>
+</div>
+</div>
+
+<div class="pair">
+<h3>演算子を空白や <code>*</code> で掛けると順序が入れ替わることがある</h3>
+<div class="io bad">
+<pre class="in"><code>SimplifyQ[\[Sigma][1,y] \[Sigma][1,x]]</code></pre>
+<pre class="out" data-note="誤り"><code>I*σ[1, z]</code></pre>
+</div>
+<p>順序のある積にはすべて <code>**</code> を使います。</p>
+<div class="io">
+<pre class="in"><code>SimplifyQ[\[Sigma][1,y] ** \[Sigma][1,x]]</code></pre>
+<pre class="out"><code>(-I)*σ[1, z]</code></pre>
+</div>
+</div>
+
+<div class="pair">
+<h3>和のべきは、各項が可換であるかのように展開される</h3>
+<div class="io bad">
+<pre class="in"><code>g = f[1] + f\[Dagger][1];
+SimplifyQ[g^2]</code></pre>
+<pre class="out" data-note="誤り"><code>2*f[1]**f†[1]</code></pre>
+</div>
+<p>積を書き下して、標準順序に並べます。</p>
+<div class="io">
+<pre class="in"><code>g = f[1] + f\[Dagger][1];
+StandardOrderQ[g ** g]</code></pre>
+<pre class="out"><code>1</code></pre>
+</div>
+</div>
+
+<p>交換子がゼロになると報告する前に、ゼロにならないことが分かっている組を、同じ演算子の書き方で試してください。</p>
+</section>
+
+<section id="agent">
+<h2>AI エージェントから使う</h2>
+<p>ローカルでコマンドを実行できるエージェントに、クローンしたディレクトリを指定し、<a href="https://github.com/tmisawa/AI-DiracQ/blob/main/SKILL.md">SKILL.md</a> を読むよう伝えます。エージェントがスキルを専用のディレクトリから読み込む場合は、その下にリポジトリ全体を <code>ai-diracq</code> という名前で置きます。あとは普通の言葉で依頼できます。</p>
+<blockquote>
+<p>AI-DiracQ を使って、Hx = S1x S2x、Hy = S2y S3y のときの i[Hx, Hy] を計算してください。スピンは 1/2 とし、符号の由来を説明して、パウリ行列で表したときの係数も検算してください。</p>
+</blockquote>
+<p>スキルには、質問を入力に直す方法、避けるべき入力、終了コードの読み方が書かれています。</p>
+</section>
+
+<section id="exit">
+<h2>終了コード</h2>
+<div class="scroll"><table>
+<thead><tr><th>コード</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>最後の式の値を表示しました。</td></tr>
+<tr><td>1</td><td>検査または計算に失敗した、カーネルがメッセージを出した、結果がなかった、のいずれかです。最後の式にセミコロンを付けるとこのコードになります。</td></tr>
+<tr><td>2</td><td>入力パス、引数、制限時間の設定のいずれかが正しくありません。</td></tr>
+<tr><td>3</td><td>計算が制限時間を超えました。</td></tr>
+</tbody>
+</table></div>
+<p>制限時間は入力の評価に対して 120 秒で、カーネルの起動時間は含みません。<code>AI_DIRACQ_TIMEOUT</code> に秒数を正の整数で指定すると変更できます。<code>wolframscript -timeout</code> は時間切れでも終了コード 0 を返すことがあるので、使わないでください。</p>
+</section>
+
+<section id="notebook">
+<h2>ノートブック</h2>
+<p>新しいカーネルを起動します。ノートブックをリポジトリのルートに保存した場合は、最初のセルで次の 2 行を評価します。別の場所に保存した場合は、作業ディレクトリをリポジトリのルートに設定してから <code>Get</code> を実行してください。</p>
+<pre><code>SetDirectory[NotebookDirectory[]];
+Get["AI_DiracQV1.m"]</code></pre>
+</section>
+
+<section id="scope">
+<h2>対応範囲と謝辞</h2>
+<ul>
+  <li>AI-DiracQ は DiracQ と同じコンテキストを使います。両パッケージは別々のカーネルで使ってください。</li>
+  <li>GUI、正準変数、一般の角運動量演算子、演算子の動的登録は省いています。<code>PushOperatorLeft</code> や <code>QCoefficient</code> などの補助関数も含みません。</li>
+  <li>リポジトリのルートで <code>sh test_all.sh</code> を実行すると、全テストを実行できます。</li>
+</ul>
+<p>DiracQ の原著者は John G. Wright 氏と B. Sriram Shastry 氏です。<a href="https://doi.org/10.5334/jors.cb">掲載論文</a>（Journal of Open Research Software <b>3</b>, e13, 2015）を参照してください。</p>
+<p>AI-DiracQ の改変部分、スクリプト、テスト、文書の著作権は三澤貴宏（Takahiro Misawa、2026 年）に帰属します。開発には Claude Code と OpenAI Codex を使用しました。<a href="https://github.com/tmisawa/AI-DiracQ/blob/main/LICENSE">GPL-2.0-only</a> のもとで、無保証で配布します。</p>
+</section>
+</main>
+</body>
+</html>

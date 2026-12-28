@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Takahiro Misawa
+     SPDX-License-Identifier: GPL-2.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-DiracQ: how to use</title>
+<meta name="description" content="How to check commutators and ordered products of Pauli matrices, fermions, bosons and Hubbard X operators with AI-DiracQ in a local Wolfram kernel.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="lang"><span aria-current="page">English</span> · <a href="ja.html" lang="ja" hreflang="ja">日本語</a></p>
+  <h1>AI-DiracQ</h1>
+  <p class="lead">Check operator algebra in a local Wolfram kernel, from a script or through an AI agent.</p>
+  <p>AI-DiracQ simplifies commutators, anticommutators and ordered products of Pauli matrices, fermions, bosons and Hubbard X operators. It is a small, unofficial adaptation of <a href="https://github.com/jgwright1986/DiracQ">DiracQ</a>. This page shows the commands and inputs you need most often. Every input and output pair below was produced by the package.</p>
+  <ul class="links">
+    <li><a href="https://github.com/tmisawa/AI-DiracQ">Repository</a></li>
+    <li><a href="https://github.com/tmisawa/AI-DiracQ#readme">README</a></li>
+    <li><a href="https://github.com/tmisawa/AI-DiracQ/blob/main/SKILL.md">SKILL.md</a></li>
+    <li><a href="https://github.com/tmisawa/AI-DiracQ/blob/main/LICENSE">GPL-2.0-only</a></li>
+  </ul>
+  <nav aria-label="On this page">
+    <ol>
+      <li><a href="#setup">Set up</a></li>
+      <li><a href="#first">First calculation</a></li>
+      <li><a href="#notation">Notation</a></li>
+      <li><a href="#short">Short examples</a></li>
+      <li><a href="#physics">Physics checks</a></li>
+      <li><a href="#mistakes">Three silent mistakes</a></li>
+      <li><a href="#agent">Use with an AI agent</a></li>
+      <li><a href="#exit">Exit codes</a></li>
+      <li><a href="#notebook">Notebook</a></li>
+      <li><a href="#scope">Scope and credit</a></li>
+    </ol>
+  </nav>
+</header>
+
+<main>
+<section id="setup">
+<h2>Set up</h2>
+<p>You need a local Wolfram kernel and <code>wolframscript</code>. The package is tested with Wolfram Language 14.3 on macOS.</p>
+<pre><code>git clone https://github.com/tmisawa/AI-DiracQ.git ai-diracq
+cd ai-diracq
+wolframscript -local -file scripts/run.wl examples/majorana.wl
+# {{2, 0}, {0, 2}}</code></pre>
+<p>The <a href="https://github.com/tmisawa/AI-DiracQ/blob/main/scripts/run.wl">runner</a> loads AI-DiracQ in a fresh kernel, verifies one Pauli commutator and then evaluates the file you pass. If <code>wolframscript</code> is not on your PATH, use its full path. On macOS it is in the Wolfram application's <code>Contents/MacOS</code> directory.</p>
+</section>
+
+<section id="first">
+<h2>First calculation</h2>
+<p>Save the calculation as a <code>.wl</code> file. Do not load the package in the file. Leave the last expression without a semicolon, because the runner prints its value.</p>
+<div class="io">
+<div class="cap">calc.wl</div>
+<pre class="in"><code>hx = (\[Sigma][1,x] ** \[Sigma][2,x])/4;
+hy = (\[Sigma][2,y] ** \[Sigma][3,y])/4;
+SimplifyQ[I Commutator[hx, hy]]</code></pre>
+<pre class="out"><code>-1/8*σ[1, x]**σ[2, z]**σ[3, y]</code></pre>
+</div>
+<pre><code>wolframscript -local -file scripts/run.wl calc.wl</code></pre>
+<p>The two Kitaev bonds share site 2. With spin 1/2 each spin is half a Pauli matrix, so each bond carries a factor 1/4. The result reads</p>
+<math display="block">
+  <mi>i</mi><mo>[</mo>
+  <msubsup><mi>S</mi><mn>1</mn><mi>x</mi></msubsup><msubsup><mi>S</mi><mn>2</mn><mi>x</mi></msubsup>
+  <mo>,</mo>
+  <msubsup><mi>S</mi><mn>2</mn><mi>y</mi></msubsup><msubsup><mi>S</mi><mn>3</mn><mi>y</mi></msubsup>
+  <mo>]</mo><mo>=</mo><mo>−</mo>
+  <msubsup><mi>S</mi><mn>1</mn><mi>x</mi></msubsup><msubsup><mi>S</mi><mn>2</mn><mi>z</mi></msubsup><msubsup><mi>S</mi><mn>3</mn><mi>y</mi></msubsup>
+  <mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>8</mn></mfrac>
+  <msubsup><mi>σ</mi><mn>1</mn><mi>x</mi></msubsup><msubsup><mi>σ</mi><mn>2</mn><mi>z</mi></msubsup><msubsup><mi>σ</mi><mn>3</mn><mi>y</mi></msubsup>
+  <mo>.</mo>
+</math>
+<ul>
+  <li>Type operators with Wolfram escapes such as <code>\[Sigma]</code> and <code>\[Dagger]</code>. Results print them as <code>σ</code> and <code>†</code>.</li>
+  <li>The file runs as local code with your account's permissions. Pass only files you have read.</li>
+</ul>
+</section>
+
+<section id="notation">
+<h2>Notation</h2>
+<div class="scroll wide"><table>
+<thead><tr><th>Meaning</th><th>Write</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Pauli matrix at site <i>i</i></td><td><code>\[Sigma][i, x]</code></td><td>Directions <code>x</code>, <code>y</code>, <code>z</code>. For spin 1/2 use <code>\[Sigma][i, x]/2</code>.</td></tr>
+<tr><td>σ<sup>x</sup> ± iσ<sup>y</sup></td><td><code>(\[Sigma]^Plus)[i]</code>, <code>(\[Sigma]^Minus)[i]</code></td><td>Divide by two for the spin raising and lowering operators.</td></tr>
+<tr><td>Fermion</td><td><code>f[i]</code>, <code>f\[Dagger][i]</code></td><td>Optional spin label, as in <code>f[i, up]</code>.</td></tr>
+<tr><td>Boson</td><td><code>b[i]</code>, <code>b\[Dagger][i]</code></td><td>Optional species label.</td></tr>
+<tr><td>Number operator</td><td><code>Subscript[n, f][i]</code>, <code>Subscript[n, b][i]</code></td><td>For fermions and bosons.</td></tr>
+<tr><td>Hubbard X operator</td><td><code>X[i, a, b]</code></td><td>|a⟩⟨b| at site <i>i</i>.</td></tr>
+<tr><td>Ordered product</td><td><code>A ** B</code></td><td>Use <code>*</code> only for scalar coefficients.</td></tr>
+<tr><td>Commutator, anticommutator</td><td><code>Commutator[A, B]</code>, <code>AntiCommutator[A, B]</code></td><td>AB − BA and AB + BA.</td></tr>
+<tr><td>Simplify</td><td><code>SimplifyQ[expr]</code></td><td>Apply it to a result before comparing two forms.</td></tr>
+<tr><td>Standard order</td><td><code>StandardOrderQ[expr]</code></td><td>Reorders operators into the package's standard order.</td></tr>
+</tbody>
+</table></div>
+<p>Do not assign values to the package symbols <code>x</code>, <code>y</code>, <code>z</code>, <code>f</code>, <code>b</code>, <code>X</code> or <code>n</code>.</p>
+</section>
+
+<section id="short">
+<h2>Short examples</h2>
+<p>Each box shows an input and the value the runner prints.</p>
+
+<h3>Pauli matrices</h3>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][1,x], \[Sigma][1,y]]</code></pre>
+<pre class="out"><code>(2*I)*σ[1, z]</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][1,x], \[Sigma][2,y]]</code></pre>
+<pre class="out"><code>0</code></pre>
+</div>
+<p>Symbolic site labels give a Kronecker delta.</p>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][i,x], \[Sigma][j,y]]</code></pre>
+<pre class="out"><code>(2*I)*δ[i, j]**σ[i, z]</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>Commutator[(\[Sigma]^Plus)[1], (\[Sigma]^Minus)[1]]</code></pre>
+<pre class="out"><code>4*σ[1, z]</code></pre>
+</div>
+
+<h3>Fermions and bosons</h3>
+<div class="io">
+<pre class="in"><code>AntiCommutator[f\[Dagger][i], f[j]]</code></pre>
+<pre class="out"><code>δ[i, j]</code></pre>
+</div>
+<p>Two hops combine into one longer hop.</p>
+<div class="io">
+<pre class="in"><code>SimplifyQ[Commutator[f\[Dagger][1] ** f[2], f\[Dagger][2] ** f[3]]]</code></pre>
+<pre class="out"><code>f†[1]**f[3]</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>Commutator[b[1], b\[Dagger][1]]</code></pre>
+<pre class="out"><code>1</code></pre>
+</div>
+<div class="io">
+<pre class="in"><code>SimplifyQ[Commutator[Subscript[n, b][1], b\[Dagger][1]]]</code></pre>
+<pre class="out"><code>b†[1]</code></pre>
+</div>
+
+<h3>Hubbard X operators</h3>
+<div class="io">
+<pre class="in"><code>SimplifyQ[X[1, up, down] ** X[1, down, hole]]</code></pre>
+<pre class="out"><code>X[1, up, hole]</code></pre>
+</div>
+</section>
+
+<section id="physics">
+<h2>Physics checks</h2>
+
+<h3>Is total S<sup>z</sup> conserved?</h3>
+<p>Two Heisenberg bonds on three sites conserve the total S<sup>z</sup>.</p>
+<div class="io">
+<pre class="in"><code>sz[i_] := \[Sigma][i, z]/2;
+bond[i_, j_] := Total[Table[\[Sigma][i, axis] ** \[Sigma][j, axis], {axis, {x, y, z}}]]/4;
+SimplifyQ[Commutator[sz[1] + sz[2] + sz[3], bond[1, 2] + bond[2, 3]]]</code></pre>
+<pre class="out"><code>0</code></pre>
+</div>
+<p>Two Kitaev bonds do not. Written the same way, the commutator is nonzero.</p>
+<div class="io">
+<pre class="in"><code>sz[i_] := \[Sigma][i, z]/2;
+kitaev = (\[Sigma][1,x] ** \[Sigma][2,x] + \[Sigma][2,y] ** \[Sigma][3,y])/4;
+SimplifyQ[Commutator[sz[1] + sz[2] + sz[3], kitaev]]</code></pre>
+<pre class="out"><code>(I/4)*σ[1, x]**σ[2, y] + (I/4)*σ[1, y]**σ[2, x] - (I/4)*σ[2, x]**σ[3, y] - (I/4)*σ[2, y]**σ[3, x]</code></pre>
+</div>
+
+<h3>Scalar spin chirality from two Heisenberg bonds</h3>
+<p>With <math><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">S</mi><mi>i</mi></msub><mo>·</mo><msub><mi mathvariant="bold">S</mi><mi>j</mi></msub></math>, the <a href="https://github.com/tmisawa/AI-DiracQ/blob/main/examples/heisenberg.wl">Heisenberg example</a> compares the commutator with the six terms of the triple product and exits with code 1 if they differ.</p>
+<math display="block">
+  <mi>i</mi><mo>[</mo><msub><mi>H</mi><mn>12</mn></msub><mo>,</mo><msub><mi>H</mi><mn>23</mn></msub><mo>]</mo>
+  <mo>=</mo>
+  <msub><mi mathvariant="bold">S</mi><mn>1</mn></msub><mo>·</mo><mo>(</mo><msub><mi mathvariant="bold">S</mi><mn>2</mn></msub><mo>×</mo><msub><mi mathvariant="bold">S</mi><mn>3</mn></msub><mo>)</mo><mo>.</mo>
+</math>
+<pre><code>wolframscript -local -file examples/heisenberg.wl</code></pre>
+<p>Reversing the order of the two bonds changes the sign.</p>
+
+<h3>Majorana operators from one fermion mode</h3>
+<p>The operators <math><msub><mi>γ</mi><mi>A</mi></msub><mo>=</mo><mi>f</mi><mo>+</mo><msup><mi>f</mi><mo>†</mo></msup></math> and <math><msub><mi>γ</mi><mi>B</mi></msub><mo>=</mo><mo>−</mo><mi>i</mi><mo>(</mo><mi>f</mi><mo>−</mo><msup><mi>f</mi><mo>†</mo></msup><mo>)</mo></math> square to one and anticommute. The matrix of anticommutators is twice the identity.</p>
+<div class="io">
+<pre class="in"><code>gammaA = f[1] + f\[Dagger][1];
+gammaB = -I (f[1] - f\[Dagger][1]);
+Outer[AntiCommutator, {gammaA, gammaB}, {gammaA, gammaB}, 1]</code></pre>
+<pre class="out"><code>{{2, 0}, {0, 2}}</code></pre>
+</div>
+
+<h3>Hopping and the Hubbard interaction</h3>
+<p>Labels such as <code>up</code> and <code>down</code> are symbols. A delta between two labels stays symbolic until you set it, as in the last line here.</p>
+<div class="io">
+<pre class="in"><code>Commutator[f\[Dagger][1, up] ** f[2, up],
+    Subscript[n, f][1, up] ** Subscript[n, f][1, down]] /.
+    {\[Delta][down, up] -&gt; 0, \[Delta][up, down] -&gt; 0}</code></pre>
+<pre class="out"><code>f†[1, down]**f†[1, up]**f[1, down]**f[2, up]</code></pre>
+</div>
+</section>
+
+<section id="mistakes">
+<h2>Three silent mistakes</h2>
+<p>The first input of each pair runs without an error and exits with code 0, but the printed value is wrong. The second input gives the intended result.</p>
+
+<div class="pair">
+<h3>An undefined operator name acts as a scalar</h3>
+<div class="io bad">
+<pre class="in"><code>Commutator[S[1,x], S[1,y]]</code></pre>
+<pre class="out" data-note="wrong"><code>0</code></pre>
+</div>
+<p>Write spin 1/2 with Pauli matrices.</p>
+<div class="io">
+<pre class="in"><code>Commutator[\[Sigma][1,x]/2, \[Sigma][1,y]/2]</code></pre>
+<pre class="out"><code>(I/2)*σ[1, z]</code></pre>
+</div>
+</div>
+
+<div class="pair">
+<h3>A space or <code>*</code> between operators can reorder them</h3>
+<div class="io bad">
+<pre class="in"><code>SimplifyQ[\[Sigma][1,y] \[Sigma][1,x]]</code></pre>
+<pre class="out" data-note="wrong"><code>I*σ[1, z]</code></pre>
+</div>
+<p>Use <code>**</code> for every ordered product.</p>
+<div class="io">
+<pre class="in"><code>SimplifyQ[\[Sigma][1,y] ** \[Sigma][1,x]]</code></pre>
+<pre class="out"><code>(-I)*σ[1, z]</code></pre>
+</div>
+</div>
+
+<div class="pair">
+<h3>A power of a sum expands as if the terms commuted</h3>
+<div class="io bad">
+<pre class="in"><code>g = f[1] + f\[Dagger][1];
+SimplifyQ[g^2]</code></pre>
+<pre class="out" data-note="wrong"><code>2*f[1]**f†[1]</code></pre>
+</div>
+<p>Write the product out and put it in standard order.</p>
+<div class="io">
+<pre class="in"><code>g = f[1] + f\[Dagger][1];
+StandardOrderQ[g ** g]</code></pre>
+<pre class="out"><code>1</code></pre>
+</div>
+</div>
+
+<p>Before you report that a commutator vanishes, test a known nonzero pair written with the same operator definitions.</p>
+</section>
+
+<section id="agent">
+<h2>Use with an AI agent</h2>
+<p>Give an agent that can run local commands the cloned directory and point it to <a href="https://github.com/tmisawa/AI-DiracQ/blob/main/SKILL.md">SKILL.md</a>. If your agent loads skills from a directory, clone the whole repository there under the name <code>ai-diracq</code>. Then ask in ordinary words.</p>
+<blockquote>
+<p>Use AI-DiracQ to calculate i[Hx, Hy] for Hx = S1x S2x and Hy = S2y S3y. Use spin 1/2, explain the sign and verify the coefficient in terms of Pauli matrices.</p>
+</blockquote>
+<p>The skill tells the agent how to translate the question, which inputs to avoid and how to read the exit code.</p>
+</section>
+
+<section id="exit">
+<h2>Exit codes</h2>
+<div class="scroll"><table>
+<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>The runner printed the value of the last expression.</td></tr>
+<tr><td>1</td><td>A check or the calculation failed, the kernel issued a message, or there was no result. A trailing semicolon on the last expression causes this.</td></tr>
+<tr><td>2</td><td>The input path, the arguments or the time limit setting is invalid.</td></tr>
+<tr><td>3</td><td>The calculation exceeded the time limit.</td></tr>
+</tbody>
+</table></div>
+<p>The limit is 120 seconds for the input calculation, excluding kernel startup. Set <code>AI_DIRACQ_TIMEOUT</code> to a positive integer in seconds to change it. Avoid <code>wolframscript -timeout</code>, which can return exit code 0 on a timeout.</p>
+</section>
+
+<section id="notebook">
+<h2>Notebook</h2>
+<p>Start a fresh kernel. If the notebook is saved in the repository root, evaluate these lines in the first cell. Otherwise set the working directory to the repository root before calling <code>Get</code>.</p>
+<pre><code>SetDirectory[NotebookDirectory[]];
+Get["AI_DiracQV1.m"]</code></pre>
+</section>
+
+<section id="scope">
+<h2>Scope and credit</h2>
+<ul>
+  <li>AI-DiracQ uses the same context as DiracQ. Use separate kernels for the two packages.</li>
+  <li>The GUI, canonical variables, general angular momentum operators and dynamic operator registration are omitted. So are helpers such as <code>PushOperatorLeft</code> and <code>QCoefficient</code>.</li>
+  <li>Run all tests with <code>sh test_all.sh</code> from the repository root.</li>
+</ul>
+<p>Original package by John G. Wright and B. Sriram Shastry. See <a href="https://doi.org/10.5334/jors.cb">the DiracQ paper</a>, Journal of Open Research Software <b>3</b>, e13 (2015).</p>
+<p>AI-DiracQ modifications, scripts, tests and documentation © 2026 Takahiro Misawa. AI-DiracQ was developed with the assistance of Claude Code and OpenAI Codex. Distributed under the <a href="https://github.com/tmisawa/AI-DiracQ/blob/main/LICENSE">GNU General Public License, version 2 only</a>, without warranty.</p>
+</section>
+</main>
+</body>
+</html>

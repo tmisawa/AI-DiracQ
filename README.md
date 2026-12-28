@@ -7,6 +7,9 @@ kernel. This small, unofficial adaptation of [DiracQ](https://github.com/jgwrigh
 supports Pauli matrices, fermions, bosons and Hubbard X operators. It works
 from scripts and notebooks without a palette or a separate server.
 
+The [usage guide](https://tmisawa.github.io/AI-DiracQ/) collects common
+inputs with the values they print.
+
 ## Use with an agent
 
 You need a local Wolfram kernel and `wolframscript`. The commands below
@@ -141,9 +144,11 @@ infinite loops in fermion and number-operator simplification, and the
 squaring rule for Kronecker deltas with symbolic indices.
 
 Tested with Wolfram Language 14.3 on macOS. From the repository root,
-run the algebra and physics tests, all three examples and the runner
-exit-code checks with one command. [The example tests](test_examples.wl)
+run the algebra and physics tests, the usage guide check, all three examples
+and the runner exit-code checks with one command. [The example tests](test_examples.wl)
 compare the three recommended inputs above with explicit matrices.
+[The usage guide check](test_usage.wl) evaluates every input on the pages
+in `docs/` and compares the printed values.
 Set `WOLFRAMSCRIPT` to the executable
 path if `wolframscript` is outside your PATH.
 
@@ -163,6 +168,9 @@ Tags are created manually.
 [GitHub Actions](.github/workflows/ci.yml) checks Wolfram Language syntax,
 shell scripts, local documentation links and matching English and Japanese
 examples on pushes and pull requests to either branch.
+
+GitHub Pages serves the usage guide from [docs/](docs/index.html) on `main`,
+so a change to the pages goes live with a release.
 
 The full Wolfram Engine job is optional and runs only on pushes. To enable
 it, set the Actions secret `WOLFRAMSCRIPT_ENTITLEMENTID` and the repository
@@ -194,6 +202,8 @@ AI-DiracQ は、AI エージェントがローカルの Wolfram カーネルで�
 [DiracQ](https://github.com/jgwright1986/DiracQ) の非公式な軽量版です。
 パウリ行列、フェルミオン、ボゾン、Hubbard の X 演算子を扱えます。
 専用のパレットやサーバーは不要で、スクリプトやノートブックから使えます。
+
+よく使う入力と出力される値は、[使い方ページ](https://tmisawa.github.io/AI-DiracQ/ja.html)にまとめています。
 
 ### AI エージェントから使う
 
@@ -323,9 +333,11 @@ GUI、正準変数、一般の角運動量演算子、演算子の動的登録�
 簡約時の無限ループ、記号を添字とするクロネッカーのデルタの二乗規則を修正しました。
 
 macOS の Wolfram Language 14.3 で動作確認しています。
-リポジトリのルートで次のコマンドを実行すると、基本演算と物理例のテスト、3つの例題、
-実行スクリプトの終了コードの検査をまとめて実行できます。
+リポジトリのルートで次のコマンドを実行すると、基本演算と物理例のテスト、使い方ページの検査、
+3つの例題、実行スクリプトの終了コードの検査をまとめて実行できます。
 [物理例のテスト](test_examples.wl)では、上で推奨した3つの入力を具体的な行列と照合します。
+[使い方ページの検査](test_usage.wl)では、`docs/` のページに載せた入力をすべて評価し、
+出力される値を照合します。
 `wolframscript` にパスが
 通っていない場合は、環境変数 `WOLFRAMSCRIPT` に実行ファイルのパスを指定してください。
 
@@ -344,6 +356,9 @@ sh test_all.sh
 [GitHub Actions](.github/workflows/ci.yml) では、両ブランチへの push とプルリクエストで
 Wolfram Language の構文、シェルスクリプト、文書のローカルリンク、英日両版の
 コード例の一致を確認します。
+
+使い方ページは、GitHub Pages が `main` の [docs/](docs/index.html) から配信します。
+ページの変更はリリース時に公開されます。
 
 Wolfram Engine による全テストは任意で、push 時にのみ実行します。
 有効にする場合は Actions のシークレット `WOLFRAMSCRIPT_ENTITLEMENTID` にライセンスの
