@@ -92,6 +92,24 @@ AssertExampleEqual[
     "hopping and on-site interaction reduce with two-index spin deltas"
 ];
 
+(* The three recommended inputs in the README. Compute the references with
+   ordinary matrix algebra so operator ordering is independent of DiracQ. *)
+Print["\n--- Explicit Matrix Checks ---"];
+Module[{px, py, pz, c, g, spin, ordered, square},
+    {px, py, pz} = PauliMatrix /@ Range[3];
+    c = {{0, 1}, {0, 0}};
+    spin = Commutator[\[Sigma][1,x]/2, \[Sigma][1,y]/2];
+    ordered = SimplifyQ[\[Sigma][1,y] ** \[Sigma][1,x]];
+    g = f[1] + f\[Dagger][1];
+    square = StandardOrderQ[g ** g];
+    AssertExampleEqual[spin /. \[Sigma][1,z] -> pz,
+        (px . py - py . px)/4, "spin-1/2 commutator matches Pauli matrices"];
+    AssertExampleEqual[ordered /. \[Sigma][1,z] -> pz,
+        py . px, "ordered Pauli product keeps y before x"];
+    AssertExampleEqual[square IdentityMatrix[2],
+        MatrixPower[c + ConjugateTranspose[c], 2], "Majorana square on one mode"]
+];
+
 (* --- Summary --- *)
 Print[
     "\n=== Example Results: ", examplePassCount, " passed, ",

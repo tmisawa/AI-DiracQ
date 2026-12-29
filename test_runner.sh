@@ -26,12 +26,16 @@ check_status() {
 
 printf '%s\n' 'Commutator[\[Sigma][1,x], \[Sigma][2,y]]' >"$tmp/zero.wl"
 printf '%s\n' '1 + 1;' >"$tmp/null.wl"
+printf '%s\n' '1 + ]' >"$tmp/syntax.wl"
+printf '%s\n' "\$TimedOut" >"$tmp/timed-out-value.wl"
 # Bound the test even if the runner loses its timeout.
 printf '%s\n' 'stop = AbsoluteTime[] + 4; While[AbsoluteTime[] < stop]; 1' >"$tmp/slow.wl"
 
 check_status 0 "zero result" "$tmp/zero.wl"
 grep -qx '0' "$tmp/output" || { cat "$tmp/output" >&2; exit 1; }
 check_status 1 "missing result" "$tmp/null.wl"
+check_status 1 "syntax error" "$tmp/syntax.wl"
+check_status 1 "timeout value returned by input" "$tmp/timed-out-value.wl"
 check_status 2 "missing file" "$tmp/missing.wl"
 export AI_DIRACQ_TIMEOUT=0
 check_status 2 "zero timeout" "$tmp/zero.wl"
