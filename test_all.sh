@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")"
 wolfram=${WOLFRAMSCRIPT:-wolframscript}
 
-# Require both suites to return a passing summary. A missing file or an
+# Require every suite to return a passing summary. A missing file or an
 # unevaluated Get must not be mistaken for a successful test run.
 # $AIDiracQExitOnFailure is a Wolfram symbol. Pass it to the kernel literally.
 # shellcheck disable=SC2016
@@ -20,7 +20,7 @@ wolfram=${WOLFRAMSCRIPT:-wolframscript}
             Print["Test suite failed or incomplete: ", file];
             Exit[1]
         ],
-        {file, {"test_basic.wl", "test_examples.wl"}}
+        {file, {"test_basic.wl", "test_examples.wl", "test_usage.wl"}}
     ]'
 
 # The two bond examples check their own results. The Majorana example is

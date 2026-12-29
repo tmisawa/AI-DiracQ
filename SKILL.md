@@ -59,7 +59,8 @@ SimplifyQ[I Commutator[hx, hy]]
 Set `skill_dir` to the directory containing this file and `calculation` to
 the input file path.
 Use `wolframscript` on PATH or set `WOLFRAMSCRIPT` to the installed executable.
-On macOS, also check the Wolfram application's `Contents/MacOS` directory.
+On macOS, also check
+`/Applications/Wolfram.app/Contents/MacOS/wolframscript`.
 
 ```sh
 "${WOLFRAMSCRIPT:-wolframscript}" -local -file "$skill_dir/scripts/run.wl" "$calculation"
