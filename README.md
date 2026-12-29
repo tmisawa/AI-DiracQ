@@ -2,7 +2,7 @@
 
 [English](#ai-diracq) · [日本語](#日本語)
 
-AI-DiracQ lets an AI agent check a symbolic calculation in a local Wolfram
+AI-DiracQ lets an AI agent compute operator commutators in a local Wolfram
 kernel. This small, unofficial adaptation of [DiracQ](https://github.com/jgwright1986/DiracQ)
 supports Pauli matrices, fermions, bosons and Hubbard X operators. It works
 from scripts and notebooks without a palette or a separate server.
@@ -13,8 +13,15 @@ inputs with the values they print.
 ## Use with an agent
 
 You need a local Wolfram kernel and `wolframscript`. The commands below
-assume `wolframscript` is on your PATH. Otherwise use the full executable
-path. On macOS, look in the Wolfram application's `Contents/MacOS` directory.
+assume `wolframscript` is on your PATH. On macOS the standard location is
+`/Applications/Wolfram.app/Contents/MacOS/wolframscript`. If your shell cannot
+find `wolframscript`, run this line. Add it to `~/.zshrc` to keep the setting.
+
+```sh
+export PATH="/Applications/Wolfram.app/Contents/MacOS:$PATH"
+```
+
+If the application has another name or location, change the path to match.
 
 Give the agent this directory and point it to [SKILL.md](SKILL.md). If your
 agent loads skills from a directory, clone the whole repository there under
@@ -198,7 +205,7 @@ Distributed under the [GNU General Public License, version 2 only](LICENSE)
 
 [English](#ai-diracq)
 
-AI-DiracQ は、AI エージェントがローカルの Wolfram カーネルで演算子の式を検算するための、
+AI-DiracQ は、AI エージェントがローカルの Wolfram カーネルで演算子の交換関係を計算するための、
 [DiracQ](https://github.com/jgwright1986/DiracQ) の非公式な軽量版です。
 パウリ行列、フェルミオン、ボゾン、Hubbard の X 演算子を扱えます。
 専用のパレットやサーバーは不要で、スクリプトやノートブックから使えます。
@@ -208,8 +215,16 @@ AI-DiracQ は、AI エージェントがローカルの Wolfram カーネルで�
 ### AI エージェントから使う
 
 ローカルの Wolfram カーネルと `wolframscript` が必要です。以下では
-`wolframscript` にパスが通っていると仮定します。通っていない場合は実行ファイルの
-フルパスを指定してください。macOS では Wolfram アプリ内の `Contents/MacOS` にあります。
+`wolframscript` にパスが通っていると仮定します。macOS での標準の場所は
+`/Applications/Wolfram.app/Contents/MacOS/wolframscript` です。
+`wolframscript` が見つからないと表示される場合は、次の1行を実行してください。
+`~/.zshrc` に書いておくと、次回以降も有効です。
+
+```sh
+export PATH="/Applications/Wolfram.app/Contents/MacOS:$PATH"
+```
+
+アプリの名前や場所が違う場合は、パスをそれに合わせて変えてください。
 
 エージェントにこのディレクトリを指定し、[SKILL.md](SKILL.md) を読むよう伝えてください。
 エージェントがスキルを専用のディレクトリから読み込む場合は、その下にリポジトリ全体を

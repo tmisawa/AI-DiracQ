@@ -6,14 +6,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI-DiracQ の使い方</title>
-<meta name="description" content="ローカルの Wolfram カーネルで、パウリ行列、フェルミオン、ボゾン、Hubbard の X 演算子の交換子や順序積を AI-DiracQ で検算する方法。">
+<meta name="description" content="ローカルの Wolfram カーネルで、パウリ行列、フェルミオン、ボゾン、Hubbard の X 演算子の交換子や順序積を AI-DiracQ で計算する方法。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <p class="lang"><a href="index.html" lang="en" hreflang="en">English</a> · <span aria-current="page">日本語</span></p>
   <h1>AI-DiracQ</h1>
-  <p class="lead">演算子の式を、スクリプトや AI エージェントからローカルの Wolfram カーネルで検算します。</p>
+  <p class="lead">演算子の交換関係を、スクリプトや AI エージェントからローカルの Wolfram カーネルで計算します。</p>
   <p>AI-DiracQ は、パウリ行列、フェルミオン、ボゾン、Hubbard の X 演算子の交換子、反交換子、順序積を簡約します。<a href="https://github.com/jgwright1986/DiracQ">DiracQ</a> の非公式な軽量版です。このページでは、よく使うコマンドと入力をまとめます。以下の入力と出力の組は、すべてパッケージで実行した結果です。</p>
   <ul class="links">
     <li><a href="https://github.com/tmisawa/AI-DiracQ">リポジトリ</a></li>
@@ -41,11 +41,14 @@
 <section id="setup">
 <h2>準備</h2>
 <p>ローカルの Wolfram カーネルと <code>wolframscript</code> が必要です。macOS の Wolfram Language 14.3 で動作を確認しています。</p>
+<p>macOS での標準の場所は <code>/Applications/Wolfram.app/Contents/MacOS/wolframscript</code> です。<code>wolframscript</code> が見つからないと表示される場合は、次の 1 行を実行してください。<code>~/.zshrc</code> に書いておくと、次回以降も有効です。アプリの名前や場所が違う場合は、パスをそれに合わせて変えてください。</p>
+<pre><code>export PATH="/Applications/Wolfram.app/Contents/MacOS:$PATH"</code></pre>
+<p>パッケージを取得して、Majorana の例を実行します。</p>
 <pre><code>git clone https://github.com/tmisawa/AI-DiracQ.git ai-diracq
 cd ai-diracq
 wolframscript -local -file scripts/run.wl examples/majorana.wl
 # {{2, 0}, {0, 2}}</code></pre>
-<p><a href="https://github.com/tmisawa/AI-DiracQ/blob/main/scripts/run.wl">実行スクリプト</a>は新しいカーネルで AI-DiracQ を読み込み、パウリ行列の交換関係を 1 つ確認してから、渡されたファイルを評価します。<code>wolframscript</code> にパスが通っていない場合は、フルパスを指定してください。macOS では Wolfram アプリ内の <code>Contents/MacOS</code> にあります。</p>
+<p><a href="https://github.com/tmisawa/AI-DiracQ/blob/main/scripts/run.wl">実行スクリプト</a>は新しいカーネルで AI-DiracQ を読み込み、パウリ行列の交換関係を 1 つ確認してから、渡されたファイルを評価します。</p>
 </section>
 
 <section id="first">

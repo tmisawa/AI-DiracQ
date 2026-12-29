@@ -6,14 +6,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI-DiracQ: how to use</title>
-<meta name="description" content="How to check commutators and ordered products of Pauli matrices, fermions, bosons and Hubbard X operators with AI-DiracQ in a local Wolfram kernel.">
+<meta name="description" content="How to compute commutators and ordered products of Pauli matrices, fermions, bosons and Hubbard X operators with AI-DiracQ in a local Wolfram kernel.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <p class="lang"><span aria-current="page">English</span> · <a href="ja.html" lang="ja" hreflang="ja">日本語</a></p>
   <h1>AI-DiracQ</h1>
-  <p class="lead">Check operator algebra in a local Wolfram kernel, from a script or through an AI agent.</p>
+  <p class="lead">Compute commutators of quantum operators in a local Wolfram kernel, from a script or through an AI agent.</p>
   <p>AI-DiracQ simplifies commutators, anticommutators and ordered products of Pauli matrices, fermions, bosons and Hubbard X operators. It is a small, unofficial adaptation of <a href="https://github.com/jgwright1986/DiracQ">DiracQ</a>. This page shows the commands and inputs you need most often. Every input and output pair below was produced by the package.</p>
   <ul class="links">
     <li><a href="https://github.com/tmisawa/AI-DiracQ">Repository</a></li>
@@ -41,11 +41,14 @@
 <section id="setup">
 <h2>Set up</h2>
 <p>You need a local Wolfram kernel and <code>wolframscript</code>. The package is tested with Wolfram Language 14.3 on macOS.</p>
+<p>On macOS the standard location is <code>/Applications/Wolfram.app/Contents/MacOS/wolframscript</code>. If your shell cannot find <code>wolframscript</code>, run this line. Add it to <code>~/.zshrc</code> to keep the setting. If the application has another name or location, change the path to match.</p>
+<pre><code>export PATH="/Applications/Wolfram.app/Contents/MacOS:$PATH"</code></pre>
+<p>Get the package and run the Majorana example.</p>
 <pre><code>git clone https://github.com/tmisawa/AI-DiracQ.git ai-diracq
 cd ai-diracq
 wolframscript -local -file scripts/run.wl examples/majorana.wl
 # {{2, 0}, {0, 2}}</code></pre>
-<p>The <a href="https://github.com/tmisawa/AI-DiracQ/blob/main/scripts/run.wl">runner</a> loads AI-DiracQ in a fresh kernel, verifies one Pauli commutator and then evaluates the file you pass. If <code>wolframscript</code> is not on your PATH, use its full path. On macOS it is in the Wolfram application's <code>Contents/MacOS</code> directory.</p>
+<p>The <a href="https://github.com/tmisawa/AI-DiracQ/blob/main/scripts/run.wl">runner</a> loads AI-DiracQ in a fresh kernel, verifies one Pauli commutator and then evaluates the file you pass.</p>
 </section>
 
 <section id="first">
